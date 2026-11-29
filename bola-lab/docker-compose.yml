@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: labpass
+      POSTGRES_DB: shop
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d shop"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    networks: [default, test_default]
+
+  orders-api:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ./app.py:/app/app.py:ro
+    command: sh -c "pip install --no-cache-dir flask psycopg2-binary redis && python app.py"
+    environment:
+      DATABASE_URL: postgresql://lab:labpass@postgres:5432/shop
+      INTERNAL_TOKEN: lab-internal-secret
+      REDIS_HOST: redis
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "5000:5000"
+    networks: [default, test_default]
+
+networks:
+  test_default:
+    external: true
