@@ -155,5 +155,16 @@ def internal_revoke():
     return jsonify(out)
 
 
+
+@app.get("/search")   # VULNERABLE ON PURPOSE: SQL built by string concatenation
+def search():
+    q = request.args.get("item", "")
+    try:
+        rows = db(f"SELECT {COLS} FROM orders WHERE item = '{q}'", None, "all")
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    return jsonify(rows)
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
