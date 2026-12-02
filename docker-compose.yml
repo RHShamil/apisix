@@ -18,7 +18,8 @@ services:
       - ./apisix_conf/config.yaml:/usr/local/apisix/conf/config.yaml:ro
       - ./plugins/bola-guard.lua:/usr/local/apisix/apisix/plugins/bola-guard.lua:ro        
       - ./plugins/jwt-policy.lua:/usr/local/apisix/apisix/plugins/jwt-policy.lua:ro
-      - ./wasm/coraza-proxy-wasm.wasm:/usr/local/bin/coraza-proxy-wasm.wasm:ro  
+      - ./wasm/coraza-proxy-wasm.wasm:/usr/local/bin/coraza-proxy-wasm.wasm:ro
+      - ./plugins/sqli-body-guard.lua:/usr/local/apisix/apisix/plugins/sqli-body-guard.lua:ro
     ports:
       - "9180:9180"   # Admin API + Dashboard (/ui/)
       - "9080:9080"   # Gateway (HTTP)

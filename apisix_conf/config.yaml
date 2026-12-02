@@ -128,6 +128,7 @@ plugins:
   - ext-plugin-post-resp
   - bola-guard
   - jwt-policy
+  - sqli-body-guard    
 wasm:
   plugins:
     - name: coraza-filter
