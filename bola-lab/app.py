@@ -166,5 +166,19 @@ def search():
     return jsonify(rows)
 
 
+
+@app.post("/search")   # VULNERABLE ON PURPOSE: accepts JSON or form body
+def search_post():
+    if request.is_json:
+        q = str((request.get_json(silent=True) or {}).get("item", ""))
+    else:
+        q = request.form.get("item", "")
+    try:
+        rows = db(f"SELECT {COLS} FROM orders WHERE item = '{q}'", None, "all")
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    return jsonify(rows)
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
